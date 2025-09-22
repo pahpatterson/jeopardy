@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Graphic Design Jeopardy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: white;
+      text-align: center;
+    }
+    h1 { margin: 20px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    .cell {
+      background: #0044cc;
+      padding: 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .cell.used { background: #111; cursor: not-allowed; }
+    #question-box {
+      margin-top: 30px;
+      padding: 20px;
+      background: #333;
+      border-radius: 8px;
+      display: none;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .show { background: #28a745; color: white; }
+    .close { background: #dc3545; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Graphic Design Jeopardy</h1>
+  <div class="board" id="board"></div>
+  <div id="question-box">
+    <h2 id="question"></h2>
+    <p id="answer" style="display:none; font-weight:bold; color:yellow;"></p>
+    <button class="show" onclick="showAnswer()">Show Answer</button>
+    <button class="close" onclick="closeQuestion()">Close</button>
+  </div>
+
+  <script>
+    const categories = ["Typography","Elements of Art","Color Theory","Famous Designers","Photoshop Tools","Image Mgmt"];
+    const qa = {
+      "Typography": [
+        {q:"This typeface category includes serif, sans serif, script, and decorative fonts.", a:"What is a type classification? (Source: Adobe Fonts)"},
+        {q:"The invisible line letters sit on is called this.", a:"What is the baseline? (Source: Ellen Lupton, *Thinking with Type*)"},
+        {q:"The space between lines of text is called this.", a:"What is leading? (Source: AIGA)"},
+        {q:"This is the adjustment of space between pairs of letters.", a:"What is kerning? (Source: Ellen Lupton)"},
+        {q:"This designer is famous for the Helvetica documentary on type.", a:"Who is Gary Hustwit? (Source: *Helvetica*, 2007)"}
+      ],
+      "Elements of Art": [
+        {q:"This element refers to a continuous mark made on a surface.", a:"What is line? (Source: Getty Museum Education)"},
+        {q:"The lightness or darkness of a color is called this.", a:"What is value? (Source: Getty Museum Education)"},
+        {q:"Shapes that are geometric and precise are called this.", a:"What are geometric shapes? (Source: MoMA Learning)"},
+        {q:"This element can be actual (tactile) or implied (visual).", a:"What is texture? (Source: Getty Museum Education)"},
+        {q:"The principle that deals with differences to create visual interest.", a:"What is contrast? (Source: MoMA Learning)"}
+      ],
+      "Color Theory": [
+        {q:"Red and green are this type of color pair.", a:"What are complementary colors? (Source: Josef Albers, *Interaction of Color*)"},
+        {q:"The color model used for digital screens.", a:"What is RGB? (Source: Adobe Color Theory Guide)"},
+        {q:"Warm colors tend to advance, while cool colors tend to do this.", a:"What is recede? (Source: Adobe Color Theory Guide)"},
+        {q:"Cyan, magenta, yellow, and black are used in this system.", a:"What is CMYK printing? (Source: Adobe Color Theory Guide)"},
+        {q:"This scientist created the first color wheel.", a:"Who is Isaac Newton? (Source: *Opticks*, 1704)"}
+      ],
+      "Famous Designers": [
+        {q:"This designer created the iconic I ❤ NY logo.", a:"Who is Milton Glaser? (Source: Cooper Hewitt Museum)"},
+        {q:"This Bauhaus designer created the Universal Typeface.", a:"Who is Herbert Bayer? (Source: Bauhaus-Archiv)"},
+        {q:"She designed dynamic posters for the Public Theater.", a:"Who is Paula Scher? (Source: Pentagram)"},
+        {q:"He cofounded Pentagram and designed the Rolling Stones tongue logo.", a:"Who is John Pasche? (Source: V&A Museum)"},
+        {q:"This Swiss designer is called the father of the International Typographic Style.", a:"Who is Josef Müller-Brockmann? (Source: MoMA)"}
+      ],
+      "Photoshop Tools": [
+        {q:"This tool is used to select irregular shapes by drawing freehand.", a:"What is the Lasso Tool? (Source: Adobe Photoshop Help)"},
+        {q:"This tool repairs blemishes by blending surrounding pixels.", a:"What is the Healing Brush Tool? (Source: Adobe Photoshop Help)"},
+        {q:"This panel allows you to manage layers in Photoshop.", a:"What is the Layers Panel? (Source: Adobe Photoshop Help)"},
+        {q:"This tool changes the size or rotation of a selection.", a:"What is the Transform Tool (Ctrl+T)? (Source: Adobe Photoshop Help)"},
+        {q:"This tool allows you to paint on a mask to hide or reveal parts of a layer.", a:"What is the Brush Tool on Layer Masks? (Source: Adobe Photoshop Help)"}
+      ],
+      "Image Mgmt": [
+        {q:"This file format is best for web images with transparency.", a:"What is PNG? (Source: Adobe File Formats Guide)"},
+        {q:"This resolution is standard for print.", a:"What is 300 dpi? (Source: Adobe Print Guidelines)"},
+        {q:"This term describes compressing an image file without losing quality.", a:"What is lossless compression? (Source: Adobe File Formats Guide)"},
+        {q:"This software is used for organizing and cataloging photos.", a:"What is Adobe Lightroom? (Source: Adobe)"},
+        {q:"This file type retains layers when saving in Photoshop.", a:"What is PSD? (Source: Adobe Photoshop Help)"}
+      ]
+    };
+
+    const board = document.getElementById("board");
+    categories.forEach(cat=>{
+      const cell = document.createElement("div");
+      cell.className="cell";
+      cell.innerText=cat;
+      board.appendChild(cell);
+    });
+    for (let i=0;i<5;i++){
+      categories.forEach(cat=>{
+        const cell = document.createElement("div");
+        cell.className="cell";
+        cell.innerText = (i+1)*100;
+        cell.onclick = ()=>showQuestion(cat,i,cell);
+        board.appendChild(cell);
+      });
+    }
+
+    function showQuestion(cat,i,cell){
+      if(cell.classList.contains("used")) return;
+      cell.classList.add("used");
+      document.getElementById("question-box").style.display="block";
+      document.getElementById("question").innerText = qa[cat][i].q;
+      document.getElementById("answer").innerText = qa[cat][i].a;
+      document.getElementById("answer").style.display="none";
+    }
+    function showAnswer(){
+      document.getElementById("answer").style.display="block";
+    }
+    function closeQuestion(){
+      document.getElementById("question-box").style.display="none";
+    }
+  </script>
+</body>
+</html>
